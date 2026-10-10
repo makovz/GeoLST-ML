@@ -52,3 +52,7 @@ A paper describing and validating GeoLST-ML is in preparation. Until it is publi
 ## Author
 
 Marco Vizzari, University of Perugia.
+
+## Licence
+
+Released under the [MIT License](LICENSE).
