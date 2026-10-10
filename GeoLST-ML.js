@@ -2,11 +2,20 @@
 // GeoLST-ML: A Google Earth Engine App for Landsat LST downscaling using Sentinel 2
 //
 // Author: Marco Vizzari
-// Last Updated: 2026-06-04
+// Last Updated: 2026-10-10
 //
 // Description: This app trains a Random Forest model to predict Land Surface
 // Temperature (LST) based on Sentinel-2 derived features.
 // Includes thermal validation capabilities.
+//
+// UPDATES (v1.5):
+// - Fix: the model accuracy shown in the output panel is now computed with the
+//   classifier trained on the 70 % split (holdoutClassifier) and scored on the
+//   30 % it never saw. It previously used the classifier refit on all samples,
+//   which overstated accuracy. The map and importance chart still use the refit model.
+// - Logo embedded as a data URL in a ui.Label instead of an Earth Engine asset:
+//   works in any project without asset sharing, and costs no EE compute per load.
+// - Default analysis period changed to 2024-2026.
 //
 // UPDATES (v2):
 // - Fix: training now samples at the native Landsat 30m grid without reprojecting
@@ -188,8 +197,8 @@ var assetTextbox = ui.Textbox({
 });
 
 // --- 1.4 Input Widgets (Analysis Parameters) ---
-var startYearTextbox = ui.Textbox({ value: '2023', style: { width: '60px' } });
-var endYearTextbox = ui.Textbox({ value: '2025', style: { width: '60px' } });
+var startYearTextbox = ui.Textbox({ value: '2024', style: { width: '60px' } });
+var endYearTextbox = ui.Textbox({ value: '2026', style: { width: '60px' } });
 
 var summerStartMonthTextbox = ui.Textbox({ value: '6', style: { width: '30px' } });
 var startDayTextbox = ui.Textbox({ value: '1', style: { width: '30px' } });
@@ -856,7 +865,7 @@ var runAnalysis = function (subROI) {
 
   // Accuracy is reported on the held-out 30%, never on the refit model.
   var modelName = (selectedModelType === 'GTB') ? 'Gradient Boost' : 'Random Forest';
-  var rfMetrics = validateModel(testingSet.classify(rfClassifier), 'classification', modelName, targetBand);
+  var rfMetrics = validateModel(testingSet.classify(holdoutClassifier), 'classification', modelName, targetBand);
   // ------------------------------------------------
 
   var createSimpleLinearModel = function (xVar, name) {
@@ -1192,32 +1201,18 @@ uavButton.onClick(runUavValidation);
 // SECTION 4: UI ASSEMBLY (Add widgets to panels)
 // =================================================================================
 
-// 1. Definisci l'immagine
-var logo = ee.Image('projects/ee-mvizzari/assets/LSTmodel/geoml_logo').visualize({
-  bands: ['b1', 'b2', 'b3'],
-  min: 0,
-  max: 255
-});
+// Logo embedded as a data URL: ui.Label accepts only gstatic.com or data: image
+// URLs, and an embedded image needs no Earth Engine asset or compute. The label
+// draws the image at its native pixel size, so it is stored at 280x137, the
+// size it occupies in the panel.
+var LOGO_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARgAAACJCAMAAADAHdfsAAADAFBMVEX7+/tRlscyVpTqhSwsSokzaKZMh7rody42d7PlaCuXtETNNivHKSeIq0hpmUnt6uhupcrVRyw5icLZVys5grtNeKxMZplIjMLy59XiWCvneRfqhklckkhmm8WQt8/tlkx5o0n3t1DY5e3cZCqMqsjM2uX5xFSyxtXmeEfytnLw2c7vljbtt43KyauzxbTtp2/0ynDzqEyYtDjwyKzDGhhsiLCpxZLrx43VV007lcvHJhzVSBqous3pt7DlaBjXd2/K17RQiTrnlmt3s9Dz1rWovLbw0o/M1dY3YpxwlbpDXJHsycW8FxfiakWIqTj30nbZVhvbiIXbg3K31eaau5UkO3rQNht6pDvaZU/I1ZHOR0TEy9WvzOJGa6KZuGqhu0/iim9Qo9LzpzgaNHZ3pGjqqY4mQX3qghvPaGdkeqXaypdQikOivpFWkTuXwtseRYqHmLdsmzv2tzaUt7uuxW0ZPIHY4rviTCbjl4uhvHTkWRtUkb6Fq2QtXaHt8d7147rZ5MralJDCHCWTpry9IyneYhvOpZHkqaVbcp2Wx+HPlm67GCGirMPUuaWowVvNeTD70U6vBAqteFMWLWthdJ3fd1fZspXUqKONiYm70LTHXWLgW0HbnKAcZKYbVJvaklK7iWnYhTW9ai2Bj664MDe90Hu40Je90defwobCP0aMrYWSnsDcfoDUon6WYD6OUCnu3+F7vuF9o71qm2HifXbzkBlAfS5AT4M7fDT7zT4eZJ+nnJoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDI6dlAAABAHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6zGddgAAFwlJREFUeNrtnYlbE8nWhzudnQQ6ISvBJBgSE0LGAAHZwiIw7CCIIAOioiPq6OAyesdlHNfZl3vvrPe7+/Lt+77+c985p6o73dlgfHyeexPyU5vuriJQr6dOnaquqhaEmmqqqaaaaqqppjKSYlOb8Xj89aNHj74GemtycuKx/8AziYei0Wgo9DoTkHnrrd6OjiOH2zp6Jw4qnUjcEQwGHQAmmn09iwaDFsPBHD7ceeFCZ9vEQaSi0wUJTDY+FZFUSX7/48kOANPZ3n75cvvBYhMLIRVd0BGKRUpk8U8ebtdf1usDgXDmoGBZcfh0AMYRj5TP559ItwcCZnOgOXUQsJwJ+kCOXZlKZCUeCoXi2ThrlEYnT0CzpPjdibQ+oNeb9VWPZiXoRixneKu0EgqipwH3m83G41NIZpJc72FolbjdpJrNYDXmqq5QkqPR5zM5VpipnHE4glCnHA4HgTka30QwvUcITGe7XnG8mWaoUMPNyeqtRTqwFh2zlpUQ+Rk6gEKsaZIk/+PeI4c7EQz63s5eVql6zcPmYeulKuWC5uILMUTAAk2FKxpXt9fCBJlMOBxu72znaKS0ddj6IFGNRhPTARcHudxdnQ+oUC0iOvGCzBOdneF2EBz07WlyL8nmYau1dajquMTR6VItWtHpsLkmgevVhYq12v42PaqdDjyUSVmtVte9KuMStfjcZC4Rh0IFTUbHXU6hiEyYHQLDY1ihkolh61JCqiYuQeASYv63UcctxkdgiMtmse9JKRZjxjaJKtHYg9al9erpXEo+i8lEBLAroLgX6CgxLtn/+7CozYRRevjbrG9uNqfx3pDLteSqFhccMQGXFeZd8kRWtBkXpj4tZgbpcFipTxDlUSCTdC0NOpPVwyWG5uJ26yiS4QedL4jpUz9LCv4PP1UKm0Pkh86A2UwHc7PVbLWmiMxgdZCRTBaLCd2uw+0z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';
+mainPanel.add(ui.Label({
+  value: 'GeoLST-ML',
+  imageUrl: LOGO_DATA_URL,
+  style: { width: '280px', height: '137px', padding: '0', margin: '10px 0 10px 10px' }
+}));
 
-// 2. Crea il Thumbnail
-var thumb = ui.Thumbnail({
-  image: logo,
-  params: {
-    dimensions: '378x185',
-    format: 'png'
-  },
-  style: {
-    width: '280px',
-    height: '137px',
-    padding: '0',
-    margin: '10px 0 10px 10px'
-  }
-});
-
-// 3. Aggiungi il thumbnail
-mainPanel.add(thumb);
-
-mainPanel.add(ui.Label({ value: 'Landsat LST Downscaler - Ver 1.4', style: { fontWeight: 'bold', fontSize: '20px', margin: '10px 0 10px 0' } }));
+mainPanel.add(ui.Label({ value: 'Landsat LST Downscaler - Ver 1.5', style: { fontWeight: 'bold', fontSize: '20px', margin: '10px 0 10px 0' } }));
 mainPanel.add(ui.Label({ value: 'This app trains machine learning and geostatistic models to downscale Landstat Land Surface Temperature (LST) using Sentinel 2, morphology, and distance data.', style: { fontSize: '12px' } }));
 mainPanel.add(ui.Label({ value: '1. Define Study Area', style: { fontWeight: 'bold', fontSize: '16px', margin: '15px 0 5px 0' } }));
 mainPanel.add(ui.Panel([drawRectangleButton, drawPolygonButton, clearButton], ui.Panel.Layout.flow('horizontal', true)));

@@ -43,7 +43,7 @@ Under *Generate Browser Links*, the buttons **LST 30m**, **LST ML 10m** and **LS
 - *TsHARP* — linear regression of LST on fractional vegetation cover;
 - *Random Forest* or *Gradient Boost* — the selected model.
 
-The figures are computed on a 30 % test subset of the sampled points, against the **Landsat field at 30 m**. They show how well the model reproduces the coarse field it was trained on. They are not a measure of accuracy at 10 m, which can only be assessed against independent fine-resolution data (Step 5).
+The figures are computed on a held-out 30 % of the sampled points, which the model was not trained on, against the **Landsat field at 30 m**. The map itself comes from a model refit on all the points. They show how well the model reproduces the coarse field it was trained on. They are not a measure of accuracy at 10 m, which can only be assessed against independent fine-resolution data (Step 5).
 
 **Predictor importance.** A bar chart ranking the predictors for the fitted model, scaled to the most important one (100).
 
@@ -63,7 +63,5 @@ The figures are computed on a 30 % test subset of the sampled points, against th
 Running the script in your own Earth Engine project lets you:
 
 - raise or remove the area limit by editing `CONFIG.MAX_ROI_AREA_KM2` near the start of Section 2 of the script;
-- run on your own compute allowance (see *Compute cost* in the [README](../README.md); a 25 km² session costs roughly 0.5 EECU-hours in the default configuration);
+- run on your own compute allowance (see *Compute cost* in the [README](../README.md); a 25 km² session costs roughly 0.5 EECU-hours with the default predictors);
 - add `Export.image.toDrive` or `Export.image.toAsset` calls for the output images, or loop over a `FeatureCollection` for batch processing.
-
-If the header logo fails to load in your project, delete or comment out the logo block at the start of *Section 4: UI assembly*.
