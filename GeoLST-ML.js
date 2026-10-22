@@ -247,9 +247,10 @@ var PREDICTOR_FEATURES = {
   'Tex Variance': { band: 'Texture_Variance' }
 };
 
-// The default 14 predictors. Chosen by correlation pruning (|r| > 0.90
-// clustered, one representative each); RF importance only broke ties within
-// a cluster, so the set is not tuned to either model. Texture bands are
+// The default 14 predictors. Reduced from a 40-predictor stack using
+// local-RF importance on the Landsat target and correlation pruning
+// (|r| > 0.90, one representative per cluster); because RF importance was
+// used, the set may suit RF better than GTB. Texture bands are
 // excluded by default since GLCM computation is the slowest step in the
 // pipeline - enable them for potentially higher 10m accuracy. Users may
 // depart from this set freely - the app reports when they have.
