@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use GeoLST-ML, please cite it as below."
+title: "GeoLST-ML: Landsat land surface temperature downscaling to 10 m in Google Earth Engine"
+version: "1.5"
+date-released: "2026-12-11"
+license: MIT
+repository-code: "https://github.com/makovz/GeoLST-ML"
+url: "https://lstmodel-508311.projects.earthengine.app/view/geolstml"
+abstract: "Open-source Google Earth Engine tool that downscales Landsat 8/9 land surface temperature from 30 m to 10 m for a user-drawn area, training a machine-learning model locally on Sentinel-2, terrain and land-cover predictors."
+keywords:
+  - land surface temperature
+  - downscaling
+  - Landsat
+  - Sentinel-2
+  - Google Earth Engine
+  - urban heat
+authors:
+  - family-names: Vizzari
+    given-names: Marco
+    affiliation: "University of Perugia"

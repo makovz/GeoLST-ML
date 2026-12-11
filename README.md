@@ -45,7 +45,7 @@ As a guide, one complete session over 5 km², with the default predictors and mo
 
 ## Citation
 
-A paper describing and validating GeoLST-ML is in preparation. Until it is published, please cite this repository.
+A paper describing and validating GeoLST-ML is under review. Until it is published, please cite this repository (see [`CITATION.cff`](CITATION.cff)); a persistent DOI is provided by the Zenodo archive of each release.
 
 ## Author
 
