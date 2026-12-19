@@ -18,3 +18,17 @@ authors:
   - family-names: Vizzari
     given-names: Marco
     affiliation: "University of Perugia"
+references:
+  - type: article
+    title: "GeoLST-ML: A Wide-Area Airborne-Validated Open Earth Engine Tool for 10 m Landsat LST Downscaling"
+    authors:
+      - family-names: Vizzari
+        given-names: Marco
+        affiliation: "University of Perugia"
+      - family-names: Bonafoni
+        given-names: Stefania
+        affiliation: "University of Perugia"
+    year: 2026
+    journal: "SSRN Electronic Journal"
+    doi: "10.2139/ssrn.7843618"
+    notes: "Preprint; manuscript submitted for publication. Validates GeoLST-ML v1.5."

@@ -45,7 +45,11 @@ As a guide, one complete session over 5 km², with the default predictors and mo
 
 ## Citation
 
-A paper describing and validating GeoLST-ML is under review. Until it is published, please cite this repository (see [`CITATION.cff`](CITATION.cff)); a persistent DOI is provided by the Zenodo archive of each release.
+GeoLST-ML is described and validated against airborne land surface temperature in:
+
+Vizzari, M., Bonafoni, S., 2026. GeoLST-ML: A Wide-Area Airborne-Validated Open Earth Engine Tool for 10 m Landsat LST Downscaling. SSRN preprint (manuscript submitted for publication). https://doi.org/10.2139/ssrn.7843618
+
+The paper validates release [v1.5](https://github.com/makovz/GeoLST-ML/releases/tag/v1.5). To cite the software itself, see [`CITATION.cff`](CITATION.cff).
 
 ## Author
 
