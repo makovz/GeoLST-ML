@@ -4,9 +4,11 @@
 // Author: Marco Vizzari
 // Last Updated: 2026-10-10
 //
-// Description: This app trains a Random Forest model to predict Land Surface
-// Temperature (LST) based on Sentinel-2 derived features.
-// Includes thermal validation capabilities.
+// Description: This app trains a random forest or gradient tree boosting model,
+// inside the user's area only, to predict Landsat Land Surface Temperature (LST)
+// at 30 m from Sentinel-2, terrain, land-cover and texture predictors, and applies
+// it to the same predictors at 10 m. Includes optional quantile calibration and
+// validation against a user-supplied thermal raster.
 //
 // UPDATES (v1.5):
 // - Fix: the model accuracy shown in the output panel is now computed with the
@@ -20,8 +22,7 @@
 // UPDATES (v2):
 // - Fix: training now samples at the native Landsat 30m grid without reprojecting
 //   S2 features. Features are kept at their native 10m resolution; GEE reprojects
-//   them to the sample point CRS at query time (block-centre sampling, consistent
-//   with the TsHARP/DisTrad/RF-DS literature and with Paper 1/2 pipeline).
+//   them to the sampling scale at query time (see the note in the training section).
 //   The old approach (reproject featureStack to 30m before sampling) degraded S2
 //   spatial information and made training/inference inconsistent.
 // - Fix: lstClasses (stratification bands) derived directly from lstComposite,
@@ -782,10 +783,10 @@ var runAnalysis = function (subROI) {
   bandsToCalculate.forEach(function (b) { if (allFeatures[b]) featureList.push(allFeatures[b].rename(b)); });
 
   // v2 FIX: keep S2 features at native 10m — do NOT reproject to 30m before sampling.
-  // GEE resolves the multi-scale stack at the scale passed to stratifiedSample()
-  // (CONFIG.LST_SCALE = 30m), effectively reading each S2 band at the Landsat pixel
-  // centre via bilinear interpolation. This is the block-centre sampling strategy
-  // used in the Paper 1/2 pipeline and in the TsHARP/DisTrad literature.
+  // GEE computes the stack at the scale passed to stratifiedSample()
+  // (CONFIG.LST_SCALE = 30m) from reduced-resolution versions of its inputs, which
+  // approximates the mean of the 10m predictors over each Landsat pixel at lower
+  // cost than an explicit average.
   // The old `reproject({scale:30})` call degraded S2 spatial information and made
   // training resolution inconsistent with 10m inference.
   var featureStack10m = ee.Image.cat(featureList).select(bandsToCalculate);

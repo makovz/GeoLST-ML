@@ -49,7 +49,7 @@ GeoLST-ML is described and validated against airborne land surface temperature i
 
 Vizzari, M., Bonafoni, S., 2026. GeoLST-ML: A Wide-Area Airborne-Validated Open Earth Engine Tool for 10 m Landsat LST Downscaling. SSRN preprint (manuscript submitted for publication). https://doi.org/10.2139/ssrn.7843618
 
-The paper validates release [v1.5](https://github.com/makovz/GeoLST-ML/releases/tag/v1.5). To cite the software itself, see [`CITATION.cff`](CITATION.cff).
+The paper validates release [v1.5](https://github.com/makovz/GeoLST-ML/releases/tag/v1.5). Later commits on `main` change only documentation and code comments, not the computation. To cite the software itself, see [`CITATION.cff`](CITATION.cff).
 
 ## Author
 
